@@ -33,14 +33,3 @@ class CPU:
         reg["PC"] = (reg["PC"] + 1) % 16    # the PC counts by itself...
         if dest:
             reg[dest] = result              # ...unless it is rewritten by a jump
-
-rom = [
-    0b0101_0001,    # 0: B += 1
-    0b1001_0000,    # 1: print(B)
-    0b1111_0000,    # 2: go to 0
-]
-
-cpu = CPU(rom)
-for tick in range(64):
-    cpu.step()
-    print(f"tick {tick}: LEDs {cpu.reg['OUT']:04b}")
