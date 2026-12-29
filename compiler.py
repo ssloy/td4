@@ -1,5 +1,6 @@
 import ast, inspect
 from assembler import instruction, switches, run
+from optimizer import optimize
 
 def translate(statements, assembly):
     for statement in statements:
@@ -27,11 +28,6 @@ def translate(statements, assembly):
                         assembly[block] = ("0", "PC", len(assembly))
             case ast.Break():
                 assembly.append("break")             # the loop will replace it with a jump
-            case ast.If(ast.Name("carry"), body, []):
-                hole = len(assembly)
-                assembly.append(None)
-                translate(body, assembly)
-                assembly[hole] = ("0", "PC", len(assembly), True)
             case ast.If(ast.Name("carry"), yes, no):
                 hole = len(assembly)
                 assembly.append(None)
@@ -50,6 +46,7 @@ def compiler(function):
     tree = ast.parse(inspect.getsource(function))
     assembly = []
     translate(tree.body[0].body, assembly)
+    optimize(assembly)
     if len(assembly) > 16:
         raise SyntaxError(f"{function.__name__} needs {len(assembly)} blocks, but there are only 16")
     return [instruction(*line) for line in assembly]
