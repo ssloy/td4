@@ -1,58 +1,58 @@
 import ast, inspect
 from assembler import instruction, switches, run
 
-def translate(statements, rom):
+def translate(statements, assembly):
     for statement in statements:
         match statement:
             case ast.Expr(ast.Call(ast.Name("print"), [ast.Constant(n)])):
-                rom.append(instruction("0", "OUT", n))
+                assembly.append(("0", "OUT", n))
             case ast.Expr(ast.Call(ast.Name("print"), [ast.Name("B")])):
-                rom.append(instruction("B", "OUT"))
+                assembly.append(("B", "OUT", 0))
             case ast.AugAssign(ast.Name(reg), ast.Add(), ast.Constant(n)):
-                rom.append(instruction(reg, reg, n))
+                assembly.append((reg, reg, n))
             case ast.AugAssign(ast.Name(reg), ast.Sub(), ast.Constant(n)):
-                rom.append(instruction(reg, reg, -n))
+                assembly.append((reg, reg, -n))
             case ast.Assign([ast.Name(reg)], ast.Constant(n)):
-                rom.append(instruction("0", reg, n))
+                assembly.append(("0", reg, n))
             case ast.Assign([ast.Name(reg)], ast.Name("A" | "B" as source)):
-                rom.append(instruction(source, reg))
+                assembly.append((source, reg, 0))
             case ast.Assign([ast.Name(reg)], ast.Call(ast.Name("input"), [])):
-                rom.append(instruction("IN", reg))
+                assembly.append(("IN", reg, 0))
             case ast.While(ast.Constant(True), body):
-                start = len(rom)
-                translate(body, rom)
-                rom.append(instruction("0", "PC", start))
-                for block in range(start, len(rom)):
-                    if rom[block] == "break":
-                        rom[block] = instruction("0", "PC", len(rom))
+                start = len(assembly)
+                translate(body, assembly)
+                assembly.append(("0", "PC", start))
+                for block in range(start, len(assembly)):
+                    if assembly[block] == "break":
+                        assembly[block] = ("0", "PC", len(assembly))
             case ast.Break():
-                rom.append("break")             # the loop will replace it with a jump
+                assembly.append("break")             # the loop will replace it with a jump
             case ast.If(ast.Name("carry"), body, []):
-                hole = len(rom)
-                rom.append(None)
-                translate(body, rom)
-                rom[hole] = instruction("0", "PC", len(rom), conditional=True)
+                hole = len(assembly)
+                assembly.append(None)
+                translate(body, assembly)
+                assembly[hole] = ("0", "PC", len(assembly), True)
             case ast.If(ast.Name("carry"), yes, no):
-                hole = len(rom)
-                rom.append(None)
-                translate(yes, rom)
-                end = len(rom)
-                rom.append(None)
-                rom[hole] = instruction("0", "PC", len(rom), conditional=True)
-                translate(no, rom)
-                rom[end] = instruction("0", "PC", len(rom))
+                hole = len(assembly)
+                assembly.append(None)
+                translate(yes, assembly)
+                end = len(assembly)
+                assembly.append(None)
+                assembly[hole] = ("0", "PC", len(assembly), True)
+                translate(no, assembly)
+                assembly[end] = ("0", "PC", len(assembly))
             case ast.If(ast.UnaryOp(ast.Not(), ast.Name("carry")), yes, no):
-                translate([ast.If(ast.Name("carry"), no, yes)], rom)
+                translate([ast.If(ast.Name("carry"), no, yes)], assembly)
             case _:
                 raise SyntaxError(f"I do not understand: {ast.unparse(statement)}")
 
 def compiler(function):
     tree = ast.parse(inspect.getsource(function))
-    rom = []
-    translate(tree.body[0].body, rom)
-    if len(rom) > 16:
-        raise SyntaxError(f"{function.__name__} needs {len(rom)} blocks, but there are only 16")
-    return rom
+    assembly = []
+    translate(tree.body[0].body, assembly)
+    if len(assembly) > 16:
+        raise SyntaxError(f"{function.__name__} needs {len(assembly)} blocks, but there are only 16")
+    return [instruction(*line) for line in assembly]
 
 def hello():
     print(1)
