@@ -12,7 +12,7 @@ def switches(rom):
         print(f"block {block:x}: {bits[:4]} {bits[4:]}")
 
 def instruction(source, dest, n=0, conditional=False):
-    return OPCODES[source, dest, conditional] * 16 + n
+    return OPCODES[source, dest, conditional] * 16 + n % 16
 
 def run(rom, ticks):
     cpu = CPU(rom)
