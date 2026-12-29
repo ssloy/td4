@@ -19,19 +19,3 @@ def run(rom, ticks):
     for tick in range(ticks):
         cpu.step()
         print(f"tick {tick}: LEDs {cpu.reg['OUT']:04b}")
-
-blink = [
-    instruction("0", "OUT", 1),    # print(1)
-    instruction("0", "OUT", 2),    # print(2)
-    instruction("0", "PC",  0),    # go to 0
-]
-switches(blink)
-run(blink, 16)
-
-counter = [
-    instruction("B", "B",   1),    # B += 1
-    instruction("B", "OUT", 0),    # print(B)
-    instruction("0", "PC",  0),    # go to 0
-]
-switches(counter)
-run(counter, 64)
