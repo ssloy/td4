@@ -1,6 +1,5 @@
 import ast, inspect
 from assembler import instruction, switches, run
-from optimizer import optimize
 
 def translate(statements, assembly):
     for statement in statements:
