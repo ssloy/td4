@@ -45,7 +45,6 @@ def compiler(function):
     tree = ast.parse(inspect.getsource(function))
     assembly = []
     translate(tree.body[0].body, assembly)
-    optimize(assembly)
     if len(assembly) > 16:
         raise SyntaxError(f"{function.__name__} needs {len(assembly)} blocks, but there are only 16")
     return [instruction(*line) for line in assembly]
