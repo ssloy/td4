@@ -34,8 +34,8 @@ class TD4:
         if dest:
             reg[dest] = result              # ...unless it is rewritten by a jump
 
-def run(rom, ticks):
+def run(rom, ticks, keyboard=0):
     computer = TD4(rom)
-    for tick in range(ticks):
-        computer.step()
+    for tick in range(1, ticks+1):
+        computer.step(keyboard)
         print(f"tick {tick}: LEDs {computer.reg['OUT']:04b}")

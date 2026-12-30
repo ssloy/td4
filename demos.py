@@ -76,3 +76,4 @@ for demo in blink, count, lighthouse, div3, nim, fizzbuzz:
     switches(compiler(demo))
 
 run(compiler(blink), 6)
+run(compiler(div3), 13, keyboard=7)
