@@ -5,39 +5,39 @@ from optimizer import optimize
 def translate(statements, assembly):
     for statement in statements:
         match statement:
-            case ast.Expr(ast.Call(ast.Name("print"), [ast.Constant(n)])):
+            case ast.Expr(ast.Call(ast.Name("print"), [ast.Constant(n)])):      # print(n)
                 assembly.append(("0", "OUT", n))
-            case ast.Expr(ast.Call(ast.Name("print"), [ast.Name("B")])):
+            case ast.Expr(ast.Call(ast.Name("print"), [ast.Name("B")])):        # print(B)
                 assembly.append(("B", "OUT", 0))
-            case ast.AugAssign(ast.Name(reg), ast.Add(), ast.Constant(n)):
+            case ast.AugAssign(ast.Name(reg), ast.Add(), ast.Constant(n)):      # A += n
                 assembly.append((reg, reg, n))
-            case ast.AugAssign(ast.Name(reg), ast.Sub(), ast.Constant(n)):
+            case ast.AugAssign(ast.Name(reg), ast.Sub(), ast.Constant(n)):      # A -= n
                 assembly.append((reg, reg, -n))
-            case ast.Assign([ast.Name(reg)], ast.Constant(n)):
+            case ast.Assign([ast.Name(reg)], ast.Constant(n)):                  # A = n
                 assembly.append(("0", reg, n))
-            case ast.Assign([ast.Name(reg)], ast.Name("A" | "B" as source)):
+            case ast.Assign([ast.Name(reg)], ast.Name("A" | "B" as source)):    # A = B
                 assembly.append((source, reg, 0))
-            case ast.Assign([ast.Name(reg)], ast.Call(ast.Name("input"), [])):
+            case ast.Assign([ast.Name(reg)], ast.Call(ast.Name("input"), [])):  # A = input()
                 assembly.append(("IN", reg, 0))
-            case ast.While(ast.Constant(True), body):
+            case ast.While(ast.Constant(True), body):                           # while True:
                 start = len(assembly)
                 translate(body, assembly)
                 assembly.append(("0", "PC", start))
                 for block in range(start, len(assembly)):
-                    if assembly[block] == "break":
-                        assembly[block] = ("0", "PC", len(assembly))
-            case ast.Break():
-                assembly.append("break")             # the loop will replace it with a jump
-            case ast.If(ast.Name("carry"), yes, no):
+                    if assembly[block] is None:                                 # only breaks are still empty
+                        assembly[block] = ("0", "PC", len(assembly))            # backpatching
+            case ast.Break():                                                   # break
+                assembly.append(None)                                           # the address is not known yet
+            case ast.If(ast.Name("carry"), yes, no):                            # if carry:
                 hole = len(assembly)
-                assembly.append(None)
+                assembly.append(None)                                           # the address is not known yet
                 translate(yes, assembly)
                 end = len(assembly)
                 assembly.append(None)
-                assembly[hole] = ("0", "PC", len(assembly), True)
+                assembly[hole] = ("0", "PC", len(assembly), True)               # backpatching
                 translate(no, assembly)
                 assembly[end] = ("0", "PC", len(assembly))
-            case ast.If(ast.UnaryOp(ast.Not(), ast.Name("carry")), yes, no):
+            case ast.If(ast.UnaryOp(ast.Not(), ast.Name("carry")), yes, no):    # if not carry:
                 translate([ast.If(ast.Name("carry"), no, yes)], assembly)
             case _:
                 raise SyntaxError(f"I do not understand: {ast.unparse(statement)}")

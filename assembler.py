@@ -1,4 +1,4 @@
-from td4 import TD4, decoder
+from td4 import decoder
 
 OPCODES = {}                                # the decoder reversed:
 for opcode in range(16):                    # (source, destination, conditional) -> opcode
@@ -13,9 +13,3 @@ def switches(rom):
 
 def instruction(source, dest, n=0, conditional=False):
     return OPCODES[source, dest, conditional] * 16 + n % 16
-
-def run(rom, ticks):
-    computer = TD4(rom)
-    for tick in range(ticks):
-        computer.step()
-        print(f"tick {tick}: LEDs {computer.reg['OUT']:04b}")

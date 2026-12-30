@@ -1,5 +1,6 @@
-from assembler import switches, run
+from assembler import switches
 from compiler import compiler
+from td4 import run
 
 def blink():
     while True:

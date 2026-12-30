@@ -33,3 +33,9 @@ class TD4:
         reg["PC"] = (reg["PC"] + 1) % 16    # the PC counts by itself...
         if dest:
             reg[dest] = result              # ...unless it is rewritten by a jump
+
+def run(rom, ticks):
+    computer = TD4(rom)
+    for tick in range(ticks):
+        computer.step()
+        print(f"tick {tick}: LEDs {computer.reg['OUT']:04b}")
