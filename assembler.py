@@ -1,4 +1,4 @@
-from cpu import CPU, decoder
+from td4 import TD4, decoder
 
 OPCODES = {}                                # the decoder reversed:
 for opcode in range(16):                    # (source, destination, conditional) -> opcode
@@ -15,7 +15,7 @@ def instruction(source, dest, n=0, conditional=False):
     return OPCODES[source, dest, conditional] * 16 + n % 16
 
 def run(rom, ticks):
-    cpu = CPU(rom)
+    computer = TD4(rom)
     for tick in range(ticks):
-        cpu.step()
-        print(f"tick {tick}: LEDs {cpu.reg['OUT']:04b}")
+        computer.step()
+        print(f"tick {tick}: LEDs {computer.reg['OUT']:04b}")

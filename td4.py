@@ -12,7 +12,7 @@ def selector(source, a, b, in_port):
 def adder(x, y):
     return (x + y) % 16, (x + y) // 16
 
-class CPU:
+class TD4:
     def __init__(self, rom):
         self.rom = rom + [0] * (16 - len(rom)) # unused blocks are all off
         self.reset()

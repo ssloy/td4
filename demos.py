@@ -18,13 +18,16 @@ def lighthouse():
             print(15)
             print(0)
 
-def slow_lighthouse():
+def div3():
     while True:
-        B += 1
-        if carry:
-            print(15)
-        else:
-            print(0)
+        A = input()
+        B = 0
+        while True:             # how many times can we subtract 3?
+            A -= 3
+            if not carry:
+                break
+            B += 1
+        print(B)
 
 def nim():
     while True:
@@ -67,7 +70,7 @@ def fizzbuzz():                     # left LEDs: fizz, right LEDs: buzz
             else:
                 print(0b0000)
 
-for demo in blink, count, lighthouse, slow_lighthouse, nim, fizzbuzz:
+for demo in blink, count, lighthouse, div3, nim, fizzbuzz:
     print(demo.__name__)
     switches(compiler(demo))
 

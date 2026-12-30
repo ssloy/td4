@@ -25,7 +25,7 @@ block 2: 0000 1111
 
 | File           | What is inside                                        |
 |:---------------|:------------------------------------------------------|
-| `cpu.py`       | a simulator of the computer                           |
+| `td4.py`       | a simulator of the computer                           |
 | `assembler.py` | from assembly to switches                             |
 | `compiler.py`  | from python to assembly                               |
 | `optimizer.py` | makes the programs shorter                            |
