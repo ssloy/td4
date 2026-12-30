@@ -1,5 +1,5 @@
 import ast, inspect
-from assembler import instruction, switches, run
+from assembler import instruction
 from optimizer import optimize
 
 def translate(statements, assembly):
@@ -50,68 +50,3 @@ def compiler(function):
     if len(assembly) > 16:
         raise SyntaxError(f"{function.__name__} needs {len(assembly)} blocks, but there are only 16")
     return [instruction(*line) for line in assembly]
-
-def hello():
-    print(1)
-    print(2)
-
-switches(compiler(hello))
-
-def count():
-    B += 1
-    print(B)
-
-switches(compiler(count))
-
-run(compiler(count), 10)
-
-def blink():
-    while True:
-        print(1)
-        print(2)
-
-switches(compiler(blink))
-run(compiler(blink), 6)
-
-def lighthouse():
-    while True:
-        B += 1
-        if carry:
-            print(15)
-            print(0)
-
-switches(compiler(lighthouse))
-
-def slow_lighthouse():
-    while True:
-        B += 1
-        if carry:
-            print(15)
-        else:
-            print(0)
-
-switches(compiler(slow_lighthouse))
-
-def nim():
-    while True:
-        B = 12
-        while True:
-            print(B)            # show the pile
-            while True:         # wait for your move
-                A = input()
-                A -= 1
-                if carry:
-                    break
-            while True:         # wait until the switches are back to 0
-                A = input()
-                A -= 1
-                if not carry:
-                    break
-            B -= 4              # your move and mine
-            A = B
-            A -= 1
-            if not carry:       # the pile is empty: I win
-                break
-        print(15)
-
-switches(compiler(nim))

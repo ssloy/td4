@@ -32,3 +32,5 @@ def optimize(assembly):
         shorten_jumps(assembly)
         remove_unreachable(assembly)
         remove_useless_jumps(assembly)
+    if len(assembly) == 17 and assembly[-1] == ("0", "PC", 0):
+        assembly.pop()                      # the block 15 is followed by the block 0 anyway
