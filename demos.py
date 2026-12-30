@@ -19,6 +19,23 @@ def lighthouse():
             print(15)
             print(0)
 
+def traffic_light():
+    def wait(A=15):             # count down from A to zero
+        while True:
+            A -= 1
+            if not carry:       # below zero: time is up, and A is 15 again
+                return
+
+    while True:
+        print(0b001)            # green
+        wait()
+        print(0b010)            # yellow
+        wait(4)
+        print(0b100)            # red
+        wait()
+        print(0b110)            # red and yellow
+        wait(4)
+
 def div3():
     while True:
         A = input()
@@ -71,7 +88,7 @@ def fizzbuzz():                     # left LEDs: fizz, right LEDs: buzz
             else:
                 print(0b0000)
 
-for demo in blink, count, lighthouse, div3, nim, fizzbuzz:
+for demo in blink, count, lighthouse, traffic_light, div3, nim, fizzbuzz:
     print(demo.__name__)
     switches(compiler(demo))
 

@@ -1,22 +1,26 @@
-def remove(assembly, i):                    # and correct all the jumps over the removed line
+def remove(assembly, i):                    # and correct all the addresses after the removed line
     del assembly[i]
     for j, (source, dest, n, *conditional) in enumerate(assembly):
-        if dest == "PC" and n > i:
+        if "PC" in (source, dest) and n > i:
             assembly[j] = (source, dest, n - 1, *conditional)
 
-def shorten_jumps(assembly):                # a jump to a jump
+def shorten_jumps(assembly):                # do not jump to another jump
     for i, line in enumerate(assembly):
         match line:
-            case ("0", "PC", n, *conditional) if n < len(assembly):
+            case ("0", "PC", n, *conditional) if n < len(assembly): # a jump, maybe conditional...
                 match assembly[n]:
-                    case ("0", "PC", target):
-                        assembly[i] = ("0", "PC", target, *conditional)
+                    case (source, "PC", target):                    # ...to a jump, or to a return if source is B
+                        assembly[i] = (source, "PC", target, *conditional)
+            case ("PC", "B", n) if n < len(assembly):               # a return address...
+                match assembly[n]:
+                    case ("0", "PC", target):                       # ...where there is a jump
+                        assembly[i] = ("PC", "B", target)
 
 def remove_unreachable(assembly):           # after a jump, and nobody jumps here
     for i in reversed(range(1, len(assembly))):
-        targets = [n for source, dest, n, *conditional in assembly if dest == "PC"]
+        targets = [n for source, dest, n, *conditional in assembly if "PC" in (source, dest)]
         match assembly[i - 1]:
-            case ("0", "PC", _) if i not in targets:
+            case (_, "PC", _) if i not in targets:
                 remove(assembly, i)
 
 def remove_useless_jumps(assembly):         # a jump to the next line

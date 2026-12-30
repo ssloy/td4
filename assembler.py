@@ -5,6 +5,7 @@ for opcode in range(16):                    # (source, destination, conditional)
     source, dest = decoder(opcode, carry=0)
     conditional = decoder(opcode, carry=1) != (source, dest)
     OPCODES[source, dest, conditional] = opcode
+OPCODES["PC", "B", False] = OPCODES["0", "B", False]    # a return address is a number like any other
 
 def switches(rom):
     for block, byte in enumerate(rom):
