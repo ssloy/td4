@@ -3,6 +3,8 @@
 TD4 is a 4-bit computer that you can solder yourself: two variables, four LEDs, and 16 bytes of memory made of DIP switches.
 This is a tiny optimizing compiler for it, written from scratch in [this series of articles](https://haqr.eu/strange/td4/).
 
+While programming a computer in machine codes can be instructive, for many people it is also a barrier, and python syntax is much more accessible, and this is why I made this compiler.
+
 ## Nim
 
 There are 12 stones on the table, you and the computer take one, two or three of them in turn, and the one who takes the last stone wins.
